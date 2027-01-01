@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Templates go stale when their dependencies move on, so build them all every week.
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, types and unit tests (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: ["22.12.0", 24]
+        include:
+          - os: windows-latest
+            node: 24
+          - os: macos-latest
+            node: 24
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm run lint
+        if: runner.os != 'Windows' # Git changes line endings there.
+      - run: npm run typecheck
+      - run: npm test
+
+  package:
+    name: Install the packed package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm pack --pack-destination "$RUNNER_TEMP"
+      - run: npm install --global "$RUNNER_TEMP"/validstart-*.tgz
+      - name: Create, extend and check a project
+        working-directory: ${{ runner.temp }}
+        run: |
+          validstart --version
+          validstart list
+          validstart create my-api --template hono --addons testing,lint --yes
+          cd my-api
+          validstart add sqlite ci --yes
+          npm run lint && npm run typecheck && npm run build && npm test
+
+  generate:
+    name: Generated projects (${{ matrix.group }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [web, node, python, go, rust, java, php, docker]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v6
+        if: matrix.group == 'web' || matrix.group == 'node'
+        with:
+          version: 10
+      - uses: oven-sh/setup-bun@v2
+        if: matrix.group == 'web' || matrix.group == 'node'
+      - uses: actions/setup-python@v7
+        if: matrix.group == 'python'
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v7
+        if: matrix.group == 'python'
+      - uses: actions/setup-go@v7
+        if: matrix.group == 'go'
+        with:
+          go-version: stable
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt
+        if: matrix.group == 'rust'
+      - uses: Swatinem/rust-cache@v2
+        if: matrix.group == 'rust'
+      - uses: actions/setup-java@v6
+        if: matrix.group == 'java'
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: shivammathur/setup-php@v2
+        if: matrix.group == 'php'
+        with:
+          php-version: "8.4"
+      - run: npm ci
+      - run: npm run test:e2e
+        env:
+          VALIDSTART_E2E: ${{ matrix.group }}
