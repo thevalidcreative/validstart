@@ -69,11 +69,13 @@ export interface Draft {
   layout: Record<string, string>;
   /** Extra setup steps a person has to run, in order. */
   setup: { command: string; why: string }[];
+  /** A second command to keep running next to `commands.dev`. */
+  alongside?: { command: string; why: string };
   /** A Node package in a subfolder, e.g. the frontend of a Go app. */
   nested?: { dir: string; name: string; pkg: Draft["pkg"] };
-  /** An official generator that creates the project before our files are added. */
   /** Install steps beyond the main package manager, e.g. a nested frontend. */
   extraInstall: Command[];
+  /** An official generator that creates the project before our files are added. */
   external?: Command & { tool: string };
 }
 

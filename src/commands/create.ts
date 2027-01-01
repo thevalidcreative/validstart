@@ -33,7 +33,7 @@ import {
   parseSource,
   renameProject,
 } from "../core/remote.js";
-import { envFile, type Plan, renderProject } from "../core/render.js";
+import { envFile, hasDotEnv, type Plan, renderProject } from "../core/render.js";
 import { checkTool, findTool, requiredTools } from "../core/tools.js";
 import { Transaction } from "../core/transaction.js";
 import type { License, ProjectSpec, Runtime, Template } from "../core/types.js";
@@ -79,6 +79,7 @@ export async function create(
   prompter: Prompter = terminalPrompter,
 ): Promise<void> {
   const ui = createUi(options);
+  if (options.savePreset) assertPresetName(options.savePreset);
   const config = loadConfig();
   const preset = options.preset ? findPreset(options.preset, config.presets) : {};
   const settings = { ...config.defaults, ...preset };
@@ -158,7 +159,7 @@ export async function create(
   const git = options.git ?? settings.git ?? true;
   const packages = packagesCommand(plan, options.with ?? [], install);
 
-  if (options.savePreset) {
+  if (options.savePreset && !options.dryRun) {
     await savePreset(options.savePreset, {
       template: template.id,
       language,
@@ -386,14 +387,25 @@ async function preflight(plan: Plan, install: boolean, external: boolean): Promi
 
 const outputFiles = (plan: Plan): string[] => [
   ...plan.files.keys(),
-  ...(hasDotEnv(plan) ? [".env"] : []),
+  ...(hasDotEnv(plan.draft) ? [".env"] : []),
   ...(plan.external ? [] : [MANIFEST]),
 ];
 
-const hasDotEnv = (plan: Plan) =>
-  !plan.external && plan.draft.env.some((e) => !e.comment?.startsWith("Read from"));
-
 export const randomSecret = () => randomBytes(32).toString("base64url");
+
+/** Turns Ctrl+C into a signal, so the work can clean up before the command ends. */
+async function interruptible<T>(work: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const controller = new AbortController();
+  const stop = () => controller.abort();
+  process.on("SIGINT", stop);
+  process.on("SIGTERM", stop);
+  try {
+    return await work(controller.signal);
+  } finally {
+    process.off("SIGINT", stop);
+    process.off("SIGTERM", stop);
+  }
+}
 
 /** Runs work that can be undone. Ctrl+C and failures both end in a rollback. */
 export async function guarded<T>(
@@ -402,30 +414,22 @@ export async function guarded<T>(
   keepOnError: boolean,
   work: (tx: Transaction, signal: AbortSignal) => Promise<T>,
 ): Promise<T> {
-  const controller = new AbortController();
-  const stop = () => controller.abort();
-  process.on("SIGINT", stop);
-  process.on("SIGTERM", stop);
-  let tx: Transaction | undefined;
-  try {
-    tx = await Transaction.begin(dir);
-    const result = await work(tx, controller.signal);
-    if (controller.signal.aborted) throw new CancelledError();
-    return result;
-  } catch (error) {
-    if (tx) {
+  return interruptible(async (signal) => {
+    const tx = await Transaction.begin(dir);
+    try {
+      const result = await work(tx, signal);
+      if (signal.aborted) throw new CancelledError();
+      return result;
+    } catch (error) {
       if (keepOnError && !(error instanceof CancelledError)) {
         ui.log(color.yellow(`\nKept what was written so far in ${dir}`));
       } else {
         await tx.rollback();
         ui.log(color.dim("\nUndid every change."));
       }
+      throw error;
     }
-    throw error;
-  } finally {
-    process.off("SIGINT", stop);
-    process.off("SIGTERM", stop);
-  }
+  });
 }
 
 async function timed<T>(ui: Ui, label: string, work: () => Promise<T>): Promise<T> {
@@ -478,7 +482,7 @@ async function build(
         await tx.write(file, content, { executable: plan.executable.has(file) });
       }
       // A .env that is already there may hold real secrets, so it is never replaced.
-      if (hasDotEnv(plan) && !existsSync(path.join(target.dir, ".env"))) {
+      if (hasDotEnv(plan.draft) && !existsSync(path.join(target.dir, ".env"))) {
         await tx.write(".env", envFile(plan.draft, randomSecret));
       }
       if (!plan.external) {
@@ -528,6 +532,7 @@ function plannedNextSteps(plan: Plan, dir: string, install: boolean): string[] {
       : draft.commands.test
         ? [draft.commands.test]
         : []),
+    ...(draft.alongside ? [draft.alongside.command] : []),
   ];
 }
 
@@ -574,7 +579,9 @@ function reportDone(ui: Ui, plan: Plan, result: Result, installed: boolean): voi
     `\n${color.green(color.bold(`${spec.names.display} is ready.`))} ${color.dim(result.dir)}\n`,
   );
   ui.log("Next:");
-  const why = new Map(draft.setup.map((s) => [s.command, s.why]));
+  const why = new Map(
+    [...draft.setup, ...(draft.alongside ? [draft.alongside] : [])].map((s) => [s.command, s.why]),
+  );
   for (const step of result.nextSteps) {
     const reason = why.get(step);
     ui.log(`  ${color.cyan(step)}${reason ? color.dim(`  # ${reason}`) : ""}`);
@@ -584,7 +591,6 @@ function reportDone(ui: Ui, plan: Plan, result: Result, installed: boolean): voi
 }
 
 async function savePreset(name: string, preset: Preset): Promise<void> {
-  assertPresetName(name);
   const config = readConfigFile(userConfigPath());
   config.presets[name] = preset;
   await saveUserConfig(config);
@@ -633,10 +639,12 @@ async function createFromGit(
   const target = await settleTarget(resolveTarget(projectName ?? fallback), options, ui, prompter);
 
   const step = ui.step(`Download ${source.url}`);
-  const template = await fetchTemplate(source).catch((error: unknown) => {
-    step.fail();
-    throw error;
-  });
+  const template = await interruptible((signal) => fetchTemplate(source, signal)).catch(
+    (error: unknown) => {
+      step.fail();
+      throw error;
+    },
+  );
   step.done();
   try {
     const files = await listFiles(template.dir);
@@ -681,7 +689,8 @@ async function createFromGit(
         } else {
           await mergeTemplate(tx, template.dir, files);
         }
-        await renameProject(target.dir, target.names);
+        // Without this check, a package.json that was already in the folder would be renamed.
+        if (files.includes("package.json")) await renameProject(target.dir, target.names);
       });
       if (install) await runAll(commands, shell);
       if (options.git ?? true) await initGit(shell);

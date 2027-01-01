@@ -234,6 +234,10 @@ const layoutList = (draft: Draft) =>
 
 const plainText = (text: string) => text.replace(/([\\`*_{}[\]<>#|])/g, "\\$1");
 
+/** Go, Rust and Java read real environment variables, so they get no .env file. */
+export const hasDotEnv = (draft: Draft): boolean =>
+  !draft.external && draft.env.some((e) => !e.comment?.startsWith("Read from"));
+
 function setupSteps(spec: ProjectSpec, template: Template, draft: Draft): string[] {
   const install = draft.external
     ? ["composer install"]
@@ -241,16 +245,13 @@ function setupSteps(spec: ProjectSpec, template: Template, draft: Draft): string
         ...installCommands(template.runtime, spec.pm).map(formatCommand),
         ...draft.extraInstall.map((c) => `${c.cmd} ${c.args.join(" ")} --prefix ${c.cwd}`),
       ];
-  const env = draft.env.some((e) => !e.comment?.startsWith("Read from"))
-    ? ["cp .env.example .env"]
-    : [];
+  const env = hasDotEnv(draft) ? ["cp .env.example .env"] : [];
   return [...install, ...env];
 }
 
 function readme(spec: ProjectSpec, template: Template, draft: Draft): string {
   const steps = setupSteps(spec, template, draft);
-  const once = draft.setup.filter((s) => !s.command.includes(" dev"));
-  const shell = [...steps, ...once.map((s) => s.command)];
+  const shell = [...steps, ...draft.setup.map((s) => s.command)];
   const parts = [
     `# ${plainText(spec.names.display)}`,
     `${template.label} project in ${languageLabels[spec.language]}, created with [ValidStart](https://github.com/thevalidcreative/validstart).`,
@@ -264,8 +265,8 @@ function readme(spec: ProjectSpec, template: Template, draft: Draft): string {
       );
     }
   }
-  for (const extra of draft.setup.filter((s) => s.command.includes(" dev"))) {
-    parts.push(`To ${extra.why}: \`${extra.command}\`.`);
+  if (draft.alongside) {
+    parts.push(`To ${draft.alongside.why}: \`${draft.alongside.command}\`.`);
   }
   const table = commandTable(draft);
   if (table) parts.push("## Commands", table.trim());
@@ -292,7 +293,7 @@ function readme(spec: ProjectSpec, template: Template, draft: Draft): string {
     const outer = inner === 80 ? 8080 : inner;
     parts.push(
       "## Docker",
-      `\`\`\`sh\ndocker build -t ${spec.names.slug} .\ndocker run --rm -p ${outer}:${inner} ${draft.env.length ? "--env-file .env " : ""}${spec.names.slug}\n\`\`\``,
+      `\`\`\`sh\ndocker build -t ${spec.names.slug} .\ndocker run --rm -p ${outer}:${inner} ${hasDotEnv(draft) ? "--env-file .env " : ""}${spec.names.slug}\n\`\`\``,
     );
   }
   if (spec.addons.includes("docker") && draft.env.some((e) => e.key === "DATABASE_URL")) {

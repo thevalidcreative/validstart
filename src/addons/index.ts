@@ -12,12 +12,14 @@ const testing: Addon = {
   label: "Tests",
   hint: "a test runner and a first passing test",
   default: true,
-  apply(_ctx, draft, template) {
+  apply(ctx, draft, template) {
     // Templates write their own tests. Only the Node runner is shared.
     if (template.runtime !== "node") return;
     draft.pkg.scripts.test = "vitest run";
     draft.pkg.scripts["test:watch"] = "vitest";
     draft.pkg.devDependencies.push("vitest");
+    // Vitest expects Vite beside it. Yarn 1 is the only manager that doesn't add it by itself.
+    if (ctx.pm === "yarn") draft.pkg.devDependencies.push("vite");
   },
 };
 

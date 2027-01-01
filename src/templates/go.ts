@@ -329,10 +329,10 @@ export default defineConfig({
     draft.gitignore.push("node_modules/", "web/dist/*", "!web/dist/.gitkeep");
     draft.extraInstall.push({ cmd: "npm", args: ["install"], cwd: "web" });
     draft.commands.build = `npm --prefix web run build && go build -o bin/${ctx.names.slug} .`;
-    draft.setup.push({
+    draft.alongside = {
       command: "npm --prefix web run dev",
       why: "run the frontend with hot reload, in a second terminal",
-    });
+    };
     draft.layout["web/"] = "the React frontend (npm)";
   },
 };

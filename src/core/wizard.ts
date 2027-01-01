@@ -212,7 +212,7 @@ export async function runWizard(
     },
     {
       key: "pm",
-      applies: (a) => pmsFor((a.template as Template).runtime).length > 0,
+      applies: (a) => a.template !== undefined && pmsFor(a.template.runtime).length > 0,
       async ask(a, canGoBack) {
         const template = a.template as Template;
         const value = await pick(

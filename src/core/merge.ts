@@ -88,7 +88,7 @@ const sections = (toml: string): Map<string, string> => {
 };
 
 const arrayItems = (section: string, key: string): string[] => {
-  const body = new RegExp(`^${key} = \\[([^]*?)^?\\]$`, "m").exec(section)?.[1] ?? "";
+  const body = new RegExp(`^${key} = \\[([^]*?)\\]$`, "m").exec(section)?.[1] ?? "";
   return [...body.matchAll(/^\s*("(?:[^"\\]|\\.)*")/gm)].map((match) => match[1] ?? "");
 };
 
@@ -104,6 +104,7 @@ export function mergePyproject(disk: string, before: string, after: string): str
       if (previous === undefined) mine.set(header, `\n${block.trim()}\n`);
       continue;
     }
+    if (current.trim() === block.trim()) continue;
     const key =
       header === "[project]" ? "dependencies" : header === "[dependency-groups]" ? "dev" : "";
     if (!key) return undefined;
