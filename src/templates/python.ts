@@ -313,6 +313,7 @@ const django: Template = {
       "django>=6.0,<7.0; python_version >= '3.12'",
       "django>=5.2,<6.0; python_version < '3.12'",
       "gunicorn>=23.0; sys_platform != 'win32'",
+      "whitenoise>=6.9",
     );
     draft.env.push(
       { key: "DJANGO_SECRET_KEY", value: "", comment: "Any long random string", generate: true },
@@ -392,6 +393,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Serves CSS and images in production. Run collectstatic when you deploy.
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",

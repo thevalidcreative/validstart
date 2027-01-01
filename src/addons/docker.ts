@@ -143,7 +143,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 ${install}COPY . .
-RUN useradd --create-home app && chown app /app
+${django ? "RUN DJANGO_SECRET_KEY=build-only python manage.py collectstatic --noinput\n" : ""}RUN useradd --create-home app && chown app /app
 USER app
 EXPOSE 8000
 CMD ${command}
@@ -155,7 +155,7 @@ WORKDIR /src
 COPY go.mod go.sum* ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -o /app .
+RUN CGO_ENABLED=0 go build -mod=mod -o /app .
 
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /app /app
@@ -221,8 +221,9 @@ export const docker: Addon = {
         break;
       case "static":
         draft.files["nginx.conf"] = nginxConf(false);
-        draft.files.Dockerfile = nginx("", ".");
-        ignore.push("Dockerfile", "nginx.conf", "README.md", "AGENTS.md", "CLAUDE.md");
+        draft.files.Dockerfile = `${nginx("", ".")}RUN rm /usr/share/nginx/html/nginx.conf
+`;
+        ignore.push("Dockerfile", ".dockerignore", "README.md", "AGENTS.md", "CLAUDE.md");
         ignore.push("LICENSE", ".validstart.json", ".gitignore", ".github");
         break;
       default:

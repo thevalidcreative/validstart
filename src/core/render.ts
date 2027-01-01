@@ -295,6 +295,11 @@ function readme(spec: ProjectSpec, template: Template, draft: Draft): string {
       `\`\`\`sh\ndocker build -t ${spec.names.slug} .\ndocker run --rm -p ${outer}:${inner} ${draft.env.length ? "--env-file .env " : ""}${spec.names.slug}\n\`\`\``,
     );
   }
+  if (spec.addons.includes("docker") && draft.env.some((e) => e.key === "DATABASE_URL")) {
+    parts.push(
+      "Inside a container, `localhost` is the container itself. Set `DATABASE_URL` to a database it can reach, and create the tables there first.",
+    );
+  }
   return `${parts.join("\n\n")}\n`;
 }
 
