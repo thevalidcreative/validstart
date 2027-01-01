@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ValidStart: start a project in seven languages</title>
+<meta name="description" content="One command starts a project in TypeScript, JavaScript, Python, Go, Rust, Java or PHP, with the parts you choose already working together.">
+<link rel="canonical" href="https://validstart.thevalidcreative.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://validstart.thevalidcreative.com/">
+<meta property="og:title" content="ValidStart: start a project in seven languages">
+<meta property="og:description" content="One command starts a project in TypeScript, JavaScript, Python, Go, Rust, Java or PHP, with the parts you choose already working together.">
+<meta property="og:image" content="https://validstart.thevalidcreative.com/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#b93313">
+<link rel="icon" href="/icon.svg">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/theme.js"></script>
+<script type="module" src="/site.js"></script>
+<script type="module" src="/demo.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="top">
+<header class="wrap bar">
+<a class="name" href="/"><img src="/icon.svg" alt="" width="32" height="32">ValidStart</a>
+<nav aria-label="Main"><a class="opt" href="#get">Get started</a><a class="opt" href="https://www.thevalidcreative.com/projects/validstart">Case study</a><a href="https://github.com/thevalidcreative/validstart">GitHub</a><button type="button" data-theme-button hidden aria-label="Use dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"/></svg></button></nav>
+</header>
+<div class="wrap hero">
+<div><h1>Start with a project that already runs.</h1><p class="lead">ValidStart sets up a new app, API, command-line tool or library in seven languages. Pick a template and the parts you need, then copy the command.</p><p class="acts"><a class="btn" href="#get">Get started</a><a class="btn line" href="https://github.com/thevalidcreative/validstart">Source code</a></p></div>
+<section class="demo" aria-label="Try it">
+<form id="build">
+  <div class="two">
+    <div><label for="tpl">Template</label><select id="tpl"></select></div>
+    <div><label for="pname">Name</label><input id="pname" value="my-app" autocomplete="off" spellcheck="false"></div>
+  </div>
+  <fieldset><legend>Add-ons</legend><div class="adds" id="adds"></div></fieldset>
+</form>
+<p class="why" id="why" role="status"></p>
+<div class="code"><pre class="term wraps"><code id="cmd">npx github:thevalidcreative/validstart create my-app</code></pre><button type="button" data-copy hidden>Copy</button></div>
+<p class="note">Only add-ons that work with the template are offered, the same as in the tool. Add <code>--dry-run</code> to see the files first.</p>
+</section>
+</div>
+</div>
+<main id="main">
+<section><div class="wrap show side"><div><h2>From nothing to passing tests</h2><p>This is a real run. It wrote the files, installed the packages and started a Git history. The first test passed without a single edit. If a step fails, or you stop it, everything it made is removed.</p></div><figure class="shot"><pre class="term"><u>$</u> <b>validstart create notes-api --template hono \
+    --addons sqlite,docker,testing,agents --yes</b>
+
+<i>✔</i> Write 19 files
+<i>✔</i> npm install <u>15.1s</u>
+<i>✔</i> git init --quiet
+
+notes-api is ready.
+
+Next:
+  cd notes-api
+  npm run db:push  <u># create the database tables</u>
+  npm run dev
+
+<u>$</u> <b>cd notes-api &amp;&amp; npm test</b>
+
+ Test Files  <i>1 passed</i> (1)
+      Tests  <i>1 passed</i> (1)</pre></figure></div></section><section class="sunk"><div class="wrap"><div class="groups"><section class="group"><h2>On the first day</h2><dl><div><dt>Tested templates</dt><dd>Each one is generated, built and tested before every change is accepted, and again every week.</dd></div><div><dt>Parts that fit</dt><dd>Tests, linting, Tailwind, SQLite, PostgreSQL, sign-in, Docker and GitHub Actions, offered only where they work.</dd></div><div><dt>Your own starter</dt><dd>Begin from any Git repository, a folder inside it, or a tag.</dd></div></dl></section><section class="group"><h2>On the days after</h2><dl><div><dt>Add parts later</dt><dd><code>validstart add docker</code> extends a project you’ve already changed.</dd></div><div><dt>Your edits win</dt><dd>If a file you edited needs a change, yours stays and the new one is saved beside it.</dd></div><div><dt>Presets</dt><dd>Save the choices you make every time, or share them with a team in one file.</dd></div></dl></section><section class="group"><h2>In scripts and with agents</h2><dl><div><dt>No questions needed</dt><dd>Every choice has a flag, and results can be printed as JSON.</dd></div><div><dt>Look before you run</dt><dd><code>--dry-run</code> lists the files and commands, and writes nothing.</dd></div><div><dt>Instructions for agents</dt><dd>Each project gets an AGENTS.md with its real commands.</dd></div></dl></section></div></div></section><section><div class="wrap"><h2>46 templates, one way of working</h2><div class="list"><div><h3>Frontend</h3><p>React, Vue, Svelte, Preact, Solid, Astro, Plain HTML and CSS</p></div><div><h3>Backend</h3><p>Hono, Express, Fastify, Koa, NestJS, FastAPI, Flask, net/http, Gin, Fiber, Echo, Axum, Actix Web, Rocket, Spring Boot, Laravel, Symfony, Slim</p></div><div><h3>Fullstack</h3><p>Next.js, React Router, SvelteKit, Django, FastAPI + HTMX, Echo + React, Spring Boot + Thymeleaf</p></div><div><h3>Command line</h3><p>Commander, Yargs, Typer, Click, Cobra, urfave/cli, Clap</p></div><div><h3>Library</h3><p>npm package, Python package, Go module, Rust crate, Java library (Maven), Java library (Gradle), Composer package</p></div></div></div></section><section class="sunk"><div class="wrap show side"><div><h2>It tells you what will fit</h2><p>Ask for something that can’t work and you get a plain answer before any file is written, along with what does work.</p></div><figure class="shot"><pre class="term"><u>$</u> <b>validstart create shop -t gin -a auth --yes</b>
+
+Error: The auth add-on doesn't work with Gin.
+
+Available for gin: testing, docker, ci, agents.</pre></figure></div></section>
+<section id="get"><div class="wrap get"><div><h2>Get started</h2><ol><li><h3>Install Node.js 22.12 or newer</h3><p>For other languages, add their own tools. ValidStart can check what you have.</p></li><li><h3>Check your computer</h3><div class="code"><pre class="term"><code>npx github:thevalidcreative/validstart doctor</code></pre><button type="button" data-copy hidden>Copy</button></div></li><li><h3>Answer a few questions</h3><div class="code"><pre class="term"><code>npx github:thevalidcreative/validstart create</code></pre><button type="button" data-copy hidden>Copy</button></div></li></ol></div><div><h2>Before you start</h2><div class="status small"><p><strong>These commands run the newest version from GitHub.</strong> The package on npm is still version 1.2, where many templates don’t work, so leave out <code>npx validstart</code> for now.</p><p>ValidStart is free and open source under the ISC licence.</p></div><h3 class="lh">What it doesn’t do</h3><ul class="limits small"><li>It doesn’t set up hosting. The Docker images run on any host that takes containers.</li><li>Generated projects are built and tested on Linux, not yet on Windows.</li><li>Rails, ASP.NET and Meteor aren’t included.</li><li>It can’t yet update an old project to a newer template.</li></ul></div></div></section>
+</main>
+<footer><div class="wrap"><div><p><strong>ValidStart</strong> is made by <a href="https://www.thevalidcreative.com">The Valid Creative</a>.</p></div><nav aria-label="More projects"><ul><li><a href="https://www.thevalidcreative.com/projects/validflow">ValidFlow</a></li><li><a href="https://www.thevalidcreative.com/projects/validcheck">ValidCheck</a></li><li><a href="https://www.thevalidcreative.com/projects/validtrend">ValidTrend</a></li><li><a href="https://www.thevalidcreative.com/projects/validchat">ValidChat</a></li><li><a href="https://www.thevalidcreative.com/projects/validprompt">ValidPrompt</a></li><li><a href="https://www.thevalidcreative.com/projects/valid-social">Valid Social</a></li></ul></nav></div></footer>
+</body>
+</html>
