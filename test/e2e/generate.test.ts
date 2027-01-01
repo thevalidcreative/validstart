@@ -24,7 +24,12 @@ const selected = cases.filter(
 const name = (c: Case) => [c.template, c.lang, c.pm, c.addons].filter(Boolean).join(" ");
 const env = { ...process.env, CI: "1", COMPOSER_ALLOW_SUPERUSER: "1" };
 
-it("has something to run", () => expect(selected.length).toBeGreaterThan(0));
+it("knows every name in VALIDSTART_E2E", () => {
+  for (const item of wanted) {
+    const known = cases.some((c) => c.group === item || c.template === item);
+    expect(known || item === "docker", item).toBe(true);
+  }
+});
 
 describe.concurrent("generated projects build and pass their own checks", () => {
   for (const c of selected) {

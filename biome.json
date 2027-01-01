@@ -1,5 +1,5 @@
 {
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "files": { "includes": ["**", "!package-lock.json", "!CHANGELOG.md"] },
+  "files": { "includes": ["**", "!package-lock.json", "!**/*.md"] },
   "formatter": { "indentStyle": "space", "lineWidth": 100 }
 }

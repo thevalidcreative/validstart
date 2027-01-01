@@ -45,7 +45,7 @@ export const npmVersions: Record<string, string> = {
   isbot: "^5.1.36",
   koa: "^3.3.1",
   next: "^16.5.3",
-  postgres: "^3.4.7",
+  postgres: "^4.4.0",
   preact: "^11.3.0",
   react: "^19.3.1",
   "react-dom": "^19.3.1",
