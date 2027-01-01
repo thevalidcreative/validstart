@@ -49,7 +49,7 @@ const fastapi: Template = {
   build(ctx, draft) {
     web(ctx, draft);
     draft.py.dependencies.push("fastapi>=0.170", "uvicorn[standard]>=0.58");
-    if (ctx.has("testing")) draft.py.devDependencies.push("httpx>=0.28");
+    if (ctx.has("testing")) draft.py.devDependencies.push("httpx2>=2.0");
     draft.commands.dev = pythonRun(ctx.pm, "uvicorn app.main:app --reload --port 8000");
     draft.commands.start = pythonRun(ctx.pm, "uvicorn app.main:app --host 0.0.0.0 --port 8000");
 
@@ -204,7 +204,7 @@ const fastapiHtmx: Template = {
   build(ctx, draft) {
     web(ctx, draft);
     draft.py.dependencies.push("fastapi>=0.170", "uvicorn[standard]>=0.58", "jinja2>=3.1");
-    if (ctx.has("testing")) draft.py.devDependencies.push("httpx>=0.28");
+    if (ctx.has("testing")) draft.py.devDependencies.push("httpx2>=2.0");
     draft.commands.dev = pythonRun(ctx.pm, "uvicorn app.main:app --reload --port 8000");
     draft.commands.start = pythonRun(ctx.pm, "uvicorn app.main:app --host 0.0.0.0 --port 8000");
     draft.files["app/main.py"] = `from itertools import count
@@ -377,7 +377,8 @@ if not SECRET_KEY:
         raise ImproperlyConfigured("Set DJANGO_SECRET_KEY. See .env.example.")
     SECRET_KEY = "insecure-development-key"
 
-ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if h.strip()]
+hosts = os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",")
+ALLOWED_HOSTS = [host.strip() for host in hosts if host.strip()]
 
 INSTALLED_APPS = [
     "django.contrib.admin",

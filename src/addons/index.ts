@@ -44,10 +44,15 @@ const lint: Addon = {
             "!**/.react-router",
             "!**/next-env.d.ts",
             "!**/drizzle",
+            "!**/*.md",
+            "!.validstart.json",
           ],
         },
         formatter: { indentStyle: "space", lineWidth: 100 },
         css: { parser: { tailwindDirectives: true } },
+        ...(["svelte", "sveltekit"].includes(template.id)
+          ? { html: { formatter: { indentScriptAndStyle: true } } }
+          : {}),
         ...(template.id === "nest"
           ? {
               javascript: { parser: { unsafeParameterDecoratorsEnabled: true } },

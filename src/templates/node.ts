@@ -534,14 +534,16 @@ const library: Template = {
       });
       pkg.devDependencies.push("tsdown", "typescript", "@types/node");
       draft.gitignore.push("dist/");
-      files["tsdown.config.ts"] = `import { defineConfig } from "tsdown";
+      files["tsdown.config.ts"] = `import { defineConfig, type UserConfig } from "tsdown";
 
-export default defineConfig({
+const config: UserConfig = defineConfig({
   entry: ["src/index.ts"],
   format: "esm",
   dts: true,
   fixedExtension: false,
 });
+
+export default config;
 `;
       files["tsconfig.json"] = json({
         compilerOptions: {

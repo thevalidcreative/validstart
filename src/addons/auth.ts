@@ -8,9 +8,11 @@ function schema(pg: boolean): string {
     pg ? `boolean("${name}")` : `integer("${name}", { mode: "boolean" })`;
   const time = (name: string) =>
     pg ? `timestamp("${name}")` : `integer("${name}", { mode: "timestamp_ms" })`;
-  const stamps = `  createdAt: ${time("created_at")}.notNull().$defaultFn(() => new Date()),
-  updatedAt: ${time("updated_at")}.notNull().$defaultFn(() => new Date()),
-`;
+  const stamp = (key: string, name: string) => {
+    const calls = [time(name), ".notNull()", ".$defaultFn(() => new Date()),"];
+    return `  ${key}: ${calls.join("\n    ")}\n`;
+  };
+  const stamps = stamp("createdAt", "created_at") + stamp("updatedAt", "updated_at");
   const userId = `  userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),

@@ -11,6 +11,12 @@ if (major < 22 || (major === 22 && minor < 12)) {
   process.exit(1);
 }
 
+// Closing the pipe early, as in `validstart list | head`, is not an error.
+process.stdout.on("error", (error: NodeJS.ErrnoException) => {
+  if (error.code === "EPIPE") process.exit(0);
+  throw error;
+});
+
 const { main } = await import("./cli.js");
 process.exitCode = await main(process.argv);
 

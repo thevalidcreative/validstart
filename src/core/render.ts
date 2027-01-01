@@ -1,6 +1,5 @@
 import { addons, collectNodeCommands } from "../addons/index.js";
 import { findTemplate, languageLabels } from "../templates/index.js";
-import { json } from "../templates/shared.js";
 import { resolveNpm } from "../templates/versions.js";
 import { type Command, formatCommand } from "./exec.js";
 import { deriveNames } from "./names.js";
@@ -143,7 +142,8 @@ function renderPackageJson(name: string, pkg: Draft["pkg"]): string {
     Object.fromEntries([...new Set(specs)].map(resolveNpm).sort(([a], [b]) => (a < b ? -1 : 1)));
   const dependencies = resolve(pkg.dependencies);
   const devDependencies = resolve(pkg.devDependencies);
-  return json({
+  // Written the way npm writes it, so the first install doesn't reformat the file.
+  const fields = {
     name,
     version: "0.1.0",
     type: "module",
@@ -151,7 +151,8 @@ function renderPackageJson(name: string, pkg: Draft["pkg"]): string {
     scripts: pkg.scripts,
     ...(Object.keys(dependencies).length ? { dependencies } : {}),
     ...(Object.keys(devDependencies).length ? { devDependencies } : {}),
-  });
+  };
+  return `${JSON.stringify(fields, null, 2)}\n`;
 }
 
 function pyproject(spec: ProjectSpec, draft: Draft): string {

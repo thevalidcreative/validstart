@@ -1,6 +1,17 @@
 import type { Context, Draft } from "../core/types.js";
 
-export const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
+/** JSON the way Biome and Prettier write it: short lists of plain values stay on one line. */
+export function json(value: unknown): string {
+  const text = JSON.stringify(value, null, 2).replace(
+    /^( *)(.*)\[\n([^[\]{}]*?)\n *\](,?)$/gm,
+    (whole, indent: string, key: string, body: string, comma: string) => {
+      const items = body.split("\n").map((line) => line.trim());
+      const line = `${indent}${key}[${items.join(" ")}]${comma}`;
+      return line.length <= 100 ? line : whole;
+    },
+  );
+  return `${text}\n`;
+}
 
 export function escapeHtml(text: string): string {
   return text

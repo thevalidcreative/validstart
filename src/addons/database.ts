@@ -110,11 +110,12 @@ export function parseTitle(body${ctx.t(": unknown")})${ctx.t(": string | undefin
 import { defineConfig } from "drizzle-kit";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
+const url = process.env.DATABASE_URL ?? "${url}";
 
 export default defineConfig({
   dialect: "${pg ? "postgresql" : "turso"}",
   schema: ${ctx.has("auth") ? `["./src/db/schema.${ctx.ext}", "./src/db/auth-schema.${ctx.ext}"]` : `"./src/db/schema.${ctx.ext}"`},
-  dbCredentials: { url: process.env.DATABASE_URL ?? "${url}" },
+  dbCredentials: { url },
 });
 `;
   if (pg) startDatabase(ctx, draft);
@@ -140,6 +141,11 @@ function python(ctx: Context, draft: Draft, dialect: "sqlite" | "postgres"): voi
     comment: "Read from the environment, not this file",
   });
   if (!pg) draft.gitignore.push("*.db");
+  const oneLine = `DATABASE_URL = os.environ.get("DATABASE_URL", "${url}")`;
+  const urlLine =
+    oneLine.length <= 100
+      ? oneLine
+      : `DATABASE_URL = os.environ.get(\n    "DATABASE_URL", "${url}"\n)`;
   draft.files["app/db.py"] = `import os
 from collections.abc import Iterator
 from datetime import UTC, datetime
@@ -147,14 +153,12 @@ from datetime import UTC, datetime
 from sqlalchemy import DateTime, create_engine, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
-DATABASE_URL = os.environ.get(
-    "DATABASE_URL", "${url}"
-)
+${urlLine}
 
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
-${pg ? '    connect_args={"connect_timeout": 5},\n' : '    connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {},\n'})
+${pg ? "" : '    connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {},\n'})
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 
