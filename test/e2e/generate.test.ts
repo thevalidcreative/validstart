@@ -31,50 +31,53 @@ it("knows every name in VALIDSTART_E2E", () => {
   }
 });
 
-describe.concurrent("generated projects build and pass their own checks", () => {
-  for (const c of selected) {
-    it(name(c), async ({ expect, onTestFinished }) => {
-      const root = await tempDir(onTestFinished);
-      const created = await cli(
-        root,
-        [
-          ...["create", "demo", "--template", c.template, "--yes", "--json", "--no-git"],
-          ...(c.lang ? ["--lang", c.lang] : []),
-          ...(c.pm ? ["--pm", c.pm] : []),
-          ...(c.addons ? ["--addons", c.addons] : []),
-        ],
-        { COMPOSER_ALLOW_SUPERUSER: "1" },
-      );
-      expect(created.code, created.out + created.err).toBe(0);
+// Vitest treats an empty group as an error, which is what asking for only "docker" gives.
+describe
+  .runIf(selected.length > 0)
+  .concurrent("generated projects build and pass their own checks", () => {
+    for (const c of selected) {
+      it(name(c), async ({ expect, onTestFinished }) => {
+        const root = await tempDir(onTestFinished);
+        const created = await cli(
+          root,
+          [
+            ...["create", "demo", "--template", c.template, "--yes", "--json", "--no-git"],
+            ...(c.lang ? ["--lang", c.lang] : []),
+            ...(c.pm ? ["--pm", c.pm] : []),
+            ...(c.addons ? ["--addons", c.addons] : []),
+          ],
+          { COMPOSER_ALLOW_SUPERUSER: "1" },
+        );
+        expect(created.code, created.out + created.err).toBe(0);
 
-      const dir = path.join(root, "demo");
-      const shell = (command: string) =>
-        execa(command, { cwd: dir, shell: true, env, reject: false, all: true });
-      const { project } = JSON.parse(await read(dir, ".validstart.json").catch(() => "{}"));
-      const draft = project ? renderProject(project).draft : undefined;
-      const { lint, typecheck, build, test } = draft?.commands ?? {};
-      for (const command of c.checks ?? [lint, typecheck, build, test]) {
-        if (!command) continue;
-        const result = await shell(command);
-        expect(result.exitCode, `${command}\n${result.all}`).toBe(0);
-      }
-      if (!c.http) return;
-
-      for (const { command } of draft?.setup ?? []) {
-        const result = await shell(command);
-        expect(result.exitCode, `${command}\n${result.all}`).toBe(0);
-      }
-      const server = start(c.http.command, dir, c.http.port);
-      try {
-        for (const [url, status] of Object.entries(c.http.expect)) {
-          expect(await request(`http://127.0.0.1:${c.http.port}${url}`), url).toBe(status);
+        const dir = path.join(root, "demo");
+        const shell = (command: string) =>
+          execa(command, { cwd: dir, shell: true, env, reject: false, all: true });
+        const { project } = JSON.parse(await read(dir, ".validstart.json").catch(() => "{}"));
+        const draft = project ? renderProject(project).draft : undefined;
+        const { lint, typecheck, build, test } = draft?.commands ?? {};
+        for (const command of c.checks ?? [lint, typecheck, build, test]) {
+          if (!command) continue;
+          const result = await shell(command);
+          expect(result.exitCode, `${command}\n${result.all}`).toBe(0);
         }
-      } finally {
-        stop(server);
-      }
-    });
-  }
-});
+        if (!c.http) return;
+
+        for (const { command } of draft?.setup ?? []) {
+          const result = await shell(command);
+          expect(result.exitCode, `${command}\n${result.all}`).toBe(0);
+        }
+        const server = start(c.http.command, dir, c.http.port);
+        try {
+          for (const [url, status] of Object.entries(c.http.expect)) {
+            expect(await request(`http://127.0.0.1:${c.http.port}${url}`), url).toBe(status);
+          }
+        } finally {
+          stop(server);
+        }
+      });
+    }
+  });
 
 it.runIf(!wanted.length || wanted.includes("docker"))(
   "builds and runs a Docker image",

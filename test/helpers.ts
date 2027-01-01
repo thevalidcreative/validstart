@@ -39,12 +39,18 @@ export async function cli(cwd: string, args: string[], env: Record<string, strin
 
 export const read = (...parts: string[]) => readFile(path.join(...parts), "utf8");
 
+/** Every file and its content. Paths have forward slashes on every system. */
 export async function tree(dir: string): Promise<Record<string, string>> {
   const entries = await readdir(dir, { recursive: true, withFileTypes: true });
   const files = entries.filter((e) => e.isFile()).map((e) => path.join(e.parentPath, e.name));
   return Object.fromEntries(
     await Promise.all(
-      files.sort().map(async (f) => [path.relative(dir, f), await readFile(f, "utf8")] as const),
+      files
+        .sort()
+        .map(
+          async (f) =>
+            [path.relative(dir, f).replaceAll("\\", "/"), await readFile(f, "utf8")] as const,
+        ),
     ),
   );
 }
