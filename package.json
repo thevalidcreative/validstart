@@ -1,16 +1,32 @@
 {
   "name": "validstart",
   "version": "1.2.0",
-  "description": "ValidStart is a powerful and intuitive command-line interface (CLI) tool meticulously crafted to streamline the project setup process.",
-  "main": "dist/index.js",
+  "description": "Scaffold frontend, backend, fullstack, CLI and library projects in TypeScript, JavaScript, Python, Go, Rust, Java and PHP.",
+  "type": "module",
   "bin": {
     "validstart": "dist/index.js"
   },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
-    "dev": "ts-node src/index.ts",
-    "build": "tsc",
-    "lint": "eslint src --fix",
+    "dev": "tsx src/index.ts",
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run --project unit",
+    "test:e2e": "vitest run --project e2e",
+    "check:versions": "node scripts/check-versions.mjs",
+    "prepare": "npm run build",
     "release": "standard-version && git push --follow-tags && npm publish"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thevalidcreative/validstart.git"
   },
   "keywords": [
     "cli",
@@ -18,38 +34,31 @@
     "project-generator",
     "project-starter",
     "boilerplate",
-    "project-setup",
-    "code-generator",
     "starter-kit",
     "template-generator",
-    "project-scaffolding",
-    "validstart",
-    "javascript-cli",
-    "typescript-cli",
-    "node-cli",
-    "init",
+    "typescript",
+    "python",
+    "go",
+    "rust",
     "fullstack",
     "frontend",
     "backend",
-    "open-source",
-    "developer-tools",
-    "automation",
-    "terminal-tool"
+    "developer-tools"
   ],
-  "author": "",
+  "author": "Ibeh Precious",
   "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
-    "chalk": "^5.4.1",
-    "commander": "^14.0.0",
-    "execa": "^9.6.0",
-    "fs-extra": "^11.3.0",
-    "inquirer": "^12.7.0"
+    "@clack/prompts": "^1.9.1",
+    "commander": "^15.1.0",
+    "execa": "^10.2.1",
+    "picocolors": "^1.1.1"
   },
   "devDependencies": {
-    "@types/fs-extra": "^11.0.4",
-    "@types/node": "^24.0.10",
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "^22.20.8",
     "standard-version": "^9.5.0",
-    "ts-node": "^10.9.2"
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   }
 }
