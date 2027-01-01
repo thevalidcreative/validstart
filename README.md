@@ -1,212 +1,206 @@
-# 📦 ValidStart
+# ValidStart
 
-**ValidStart** is a powerful yet simple CLI tool designed to help you scaffold any kind of software project — fast.
+[![CI](https://github.com/thevalidcreative/validstart/actions/workflows/ci.yml/badge.svg)](https://github.com/thevalidcreative/validstart/actions/workflows/ci.yml)
 
-Whether you're building a frontend website, backend API, fullstack app, CLI tool, or even a reusable library/package, ValidStart eliminates the repetitive setup process. No more digging through documentation or manually setting up folders — just answer a few questions and your project is ready to go.
+Start a project in TypeScript, JavaScript, Python, Go, Rust, Java or PHP with one command.
 
----
-
-## ✅ What Does It Do?
-
-ValidStart automates the boilerplate setup for new projects. It:
-
-- Lets you select the **project type**: Frontend, Backend, Fullstack, CLI tool, or Library
-- Supports multiple **languages**: JavaScript, TypeScript, Python, Go, Rust, Java, PHP, HTML/CSS
-- Offers popular **frameworks**: React, Vue, Next.js, Django, Laravel, Spring Boot, and more
-- Adds **extra tools/libraries** as needed
-- Automatically creates:
-  - Project folder structure
-  - Initial files (`README.md`, `.gitignore`, `.env`, `install.sh`, etc.)
-  - Installs relevant dependencies
-  - Initializes a Git repository
-
-You get a ready-to-code project in **seconds**.
-
----
-
-## 🚀 Quick Install (Recommended)
-
-```bash
-npm install -g validstart
+```sh
+npx validstart create
 ```
 
-Make sure you have Node.js installed (see below if you don't).
+Answer a few questions, or none:
 
-Once installed, you can use the `validstart` command from anywhere on your machine.
-
----
-
-## 🧰 Don’t Have Node.js?
-
-No problem. Here’s how to install it in a beginner-friendly way:
-
-### 🔧 Step-by-Step for Windows/macOS/Linux:
-
-1. Visit: https://nodejs.org
-2. Click on the **LTS (Long Term Support)** version (recommended)
-3. Download and run the installer
-4. Follow the installation prompts
-5. After installation, open a terminal or command prompt and run:
-
-```bash
-node -v
-npm -v
+```sh
+npx validstart create my-api --template hono --addons sqlite,auth,docker --yes
 ```
 
-If both show version numbers, you're good to go.
+```text
+✔ Write 18 files
+✔ npm install 11.7s
+✔ git init --quiet
 
----
+my-api is ready.
 
-## 🧪 Verify Installation
-
-Once you’ve installed Node.js and ValidStart, run:
-
-```bash
-validstart hello
+Next:
+  cd my-api
+  npm run db:push  # create the database tables
+  npm run dev
 ```
 
-You should see:
+- **Every template is generated, built and tested in CI**, and again every week.
+- **Your files are safe.** It never replaces files without asking, and undoes everything if a step
+  fails or you press Ctrl+C.
+- **It keeps helping after day one.** `validstart add docker` extends a project, even after you
+  have edited it.
+- **It works in scripts and with coding agents**: no questions, `--json`, `--dry-run`, and an
+  AGENTS.md in each project.
 
-```bash
-✅ Hello from ValidStart!
+You need [Node.js](https://nodejs.org) 22.12 or newer, plus the tools for the language you pick.
+`validstart doctor` shows what you have. To keep the command around, run
+`npm install -g validstart`.
+
+## Templates
+
+| Type | `--template` |
+| --- | --- |
+| Frontend | `react` `vue` `svelte` `preact` `solid` `astro` `static` |
+| Backend, Node.js | `hono` `express` `fastify` `koa` `nest` |
+| Backend, other | `fastapi` `flask` · `go-http` `gin` `fiber` `echo` · `axum` `actix` `rocket` · `spring-boot` · `laravel` `symfony` `slim` |
+| Fullstack | `next` `react-router` `sveltekit` · `django` `fastapi-htmx` · `echo-react` · `spring-thymeleaf` |
+| CLI tool | `commander` `yargs` · `typer` `click` · `cobra` `urfave-cli` · `clap` |
+| Library | `node-lib` · `python-lib` · `go-lib` · `rust-lib` · `java-lib` `java-lib-gradle` · `php-lib` |
+
+Where a template has both languages, TypeScript is the default. Use `--lang js` for JavaScript.
+Laravel and Symfony are created with their official Composer packages.
+
+## Add-ons
+
+| Add-on | What you get | Works with |
+| --- | --- | --- |
+| `testing` | A test runner and a passing test. On by default | All but `static`, `laravel` (has its own) and `symfony` |
+| `lint` | Biome for JavaScript, Ruff for Python. On by default | JavaScript, TypeScript, Python |
+| `agents` | AGENTS.md and CLAUDE.md. On by default | All |
+| `ci` | A GitHub Actions workflow that runs your checks | All |
+| `docker` | A small production image | Apps and servers, except PHP and `echo-react` |
+| `tailwind` | Tailwind CSS 4 | React, Vue, Svelte, Preact, Solid, Astro, Next.js, React Router, SvelteKit |
+| `sqlite`, `postgres` | A database, a table and example routes, with Drizzle or SQLAlchemy | Hono, Express, Fastify, Next.js, FastAPI, Flask |
+| `auth` | Email and password sign-in with Better Auth. Needs a database | Hono, Express, Next.js |
+
+`validstart list` shows them all. If two things don't fit together, the error says what does.
+
+## Commands
+
+### `validstart create [name]`
+
+`init` does the same. Without `--yes`, it asks for whatever the flags leave open. Lists have a
+Back entry, and you can change any answer before anything is written.
+
+```sh
+validstart create shop -t next -a tailwind,postgres,auth -p pnpm
+validstart create tools/report -t typer --yes
+validstart create @acme/utils -t node-lib --license mit --yes
+validstart create api -t express --with zod,pino --yes
+validstart create api -t gin --dry-run
 ```
 
-## 🎥 CLI Demo
+| Option | |
+| --- | --- |
+| `-t, --template <name>` | What to create |
+| `-l, --lang <language>` | `ts` or `js`, where a template has both |
+| `-a, --addons <names>` | Comma-separated, or `none`. Replaces the default add-ons |
+| `-p, --pm <name>` | `npm`, `pnpm`, `yarn`, `bun`. `uv` or `pip` for Python |
+| `-w, --with <packages>` | More packages to install |
+| `--from <source>` | Start from a Git repository |
+| `--preset <name>`, `--save-preset <name>` | Use or save a set of choices |
+| `--license <name>`, `--author <name>` | `mit`, `isc` or `none`. Libraries and CLIs get MIT by default |
+| `--no-install`, `--no-git` | Skip a step |
+| `-y, --yes` | Don't ask anything |
+| `--dry-run` | Show files and commands, write nothing |
+| `--force` | Write into a folder that has files. Replaces files with the same name, except `.env` |
+| `--keep-on-error` | Keep the files if a step fails |
+| `--verbose` | Show the output of every command |
+| `--json` | Print the result as JSON |
 
-![ValidStart CLI Demo](./public/assets/validstart-demo.gif)
+### `validstart add <addons>`
 
----
+Run it inside a project.
 
-## 📁 Create a New Project
-
-To start a new project, run:
-
-```bash
-validstart init
+```sh
+validstart add docker ci
+validstart add postgres auth --dry-run
 ```
 
-You’ll be guided through a few questions:
+Dependencies, ignore files and `.env` are merged with your changes. If you have edited another
+file that needs a change, yours stays and the new version is saved next to it as
+`<file>.validstart-new`. `ci` and `agents` also work in projects that ValidStart didn't create.
 
-- 📛 What’s your project name?
-- ⚙️ What kind of project? (Frontend, Backend, etc.)
-- 🧑‍💻 Which programming language?
-- 🧱 Which framework?
-- 🧩 Any additional tools/libraries?
-- 📄 Should it include helper files like `.gitignore`, `README.md`, etc.?
+### `validstart create --from <source>`
 
-Then ValidStart will:
+```sh
+validstart create my-app --from owner/repo
+validstart create my-app --from owner/repo/templates/web#v2
+validstart create my-app --from gitlab:owner/repo
+validstart create my-app --from git@example.com:team/starter.git#main:web
+```
 
-- Create the right folder structure
-- Generate starter code
-- Install dependencies
-- Initialize a Git repository
+You get the files with a fresh history and your project's name. Nothing from the template runs
+unless you choose to install its dependencies.
 
----
+### `validstart doctor [template]`
 
-## 🧑‍💻 For Developers & Contributors
+Checks which tools are installed, or only those a template needs.
 
-Want to contribute or work on ValidStart locally? Follow these steps:
+### `validstart config` and `validstart preset`
 
-### 🔧 Clone and Build Locally:
+```sh
+validstart config set packageManager pnpm
+validstart config list
+validstart create a -t hono -a sqlite,docker --save-preset api
+validstart create b --preset api --yes
+validstart preset list
+```
 
-```bash
-git clone https://github.com/thevalidcode/validstart.git
+Settings are `packageManager`, `pythonManager`, `license`, `author`, `git` and `install`. To share
+them with a team, commit a `validstart.config.json` and run ValidStart in that folder:
+
+```json
+{
+  "defaults": { "packageManager": "pnpm" },
+  "presets": { "api": { "template": "hono", "addons": ["testing", "lint", "docker"] } }
+}
+```
+
+Flags win over presets, presets over the folder's file, and that over your own settings.
+
+### `validstart completion <shell>`
+
+```sh
+echo 'source <(validstart completion bash)' >> ~/.bashrc
+echo 'source <(validstart completion zsh)' >> ~/.zshrc
+validstart completion fish > ~/.config/fish/completions/validstart.fish
+```
+
+For zsh, put the line after `compinit`.
+
+### In scripts
+
+With `--json`, stdout holds one JSON document and progress goes to stderr. Exit codes are 0 for
+success, 1 for a failure, 2 for wrong input and 130 when cancelled. `NO_COLOR` and `--no-color`
+turn off colour. Without a terminal it never waits for an answer.
+
+## Coming from 1.x
+
+`validstart init` still works, and so does `validstart hello`. These things changed:
+
+- Node.js 22.12 or newer is required.
+- The long list of extra tools is gone, because most entries did nothing. Use add-ons, or `--with`
+  for any package.
+- `install.sh` is no longer written. The README of each project lists its commands.
+- These options were removed: Remix (now React Router), Rails, ASP.NET, Meteor, Blitz, tRPC,
+  Buffalo, Yew, Oclif, Enquirer, StructOpt, Poetry, Setuptools, Rollup, esbuild and SWC. Asking
+  for one prints what to use instead.
+- Apps no longer get a license by default.
+
+## Contributing
+
+```sh
+git clone https://github.com/thevalidcreative/validstart.git
 cd validstart
 npm install
-npm run build
+npm run dev -- create my-app
 ```
 
-### ▶️ Run Locally Without Global Install:
+| Command | |
+| --- | --- |
+| `npm run lint`, `npm run typecheck`, `npm test` | The quick checks |
+| `VALIDSTART_E2E=hono npm run test:e2e` | Generate, build and run projects. Takes a template or a group: `web`, `node`, `python`, `go`, `rust`, `java`, `php`, `docker` |
+| `npm run check:versions` | Find templates that use an old major version |
 
-```bash
-node dist/index.js init
-```
+Templates are in `src/templates` and add-ons in `src/addons`. A new template needs a case in
+`test/e2e/cases.ts`, or the tests fail. Commits follow
+[Conventional Commits](https://www.conventionalcommits.org). See the
+[roadmap](docs/ROADMAP.md) for what comes next.
 
-### 🔗 Link Globally for Development:
+## License
 
-```bash
-npm link
-validstart init
-```
-
----
-
-## 📥 Contribution Guidelines
-
-We welcome contributions! To maintain a clean and professional workflow, please follow these steps:
-
-1. **Fork the Repository**
-
-   Go to https://github.com/thevalidcode/validstart and click **Fork**.
-
-2. **Clone Your Fork**
-
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/validstart.git
-   cd validstart
-   ```
-
-3. **Create a New Branch**
-
-   ```bash
-   git checkout -b feature/my-new-feature
-   ```
-
-4. **Make Your Changes**
-
-5. **Test Your Changes**
-
-   Ensure everything works locally by running:
-
-   ```bash
-   npm run build
-   node dist/index.js
-   ```
-
-6. **Commit Your Work**
-
-   ```bash
-   git add .
-   git commit -m "feat: added my new feature"
-   git push origin feature/my-new-feature
-   ```
-
-7. **Open a Pull Request**
-
-   Go back to GitHub and open a PR from your branch.
-
-> ✅ Follow the Conventional Commits style: `feat:`, `fix:`, `chore:`, etc.
-
----
-
-## 🔨 Built With
-
-ValidStart uses modern tools to deliver a fast and flexible developer experience:
-
-- **Node.js** – Cross-platform runtime
-- **TypeScript** – Type-safe development
-- **Commander.js** – Command-line interface parsing
-- **Inquirer.js** – Interactive prompts
-- **Execa** – Shell command execution
-- **Chalk** – Styled terminal output
-- **fs-extra** – File handling utilities
-
----
-
-## 📄 License
-
-This project is licensed under the **ISC License** — free for personal and commercial use.
-
----
-
-## 👤 Author
-
-**Ibeh Precious (Valid)**
-
-- GitHub: [@thevalidcode](https://github.com/thevalidcode)
-- Twitter: [@thevalidcode](https://twitter.com/thevalidcode)
-- LinkedIn: [@thevalidcode](https://linkedin.com/in/thevalidcode)
-
----
-
-> 💬 Have ideas or suggestions? Open an issue or reach out on social media.
+ISC, by [Ibeh Precious](https://github.com/thevalidcode)
