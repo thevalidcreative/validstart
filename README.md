@@ -203,4 +203,14 @@ Templates are in `src/templates` and add-ons in `src/addons`. A new template nee
 
 ## License
 
-ISC, by [Ibeh Precious](https://github.com/thevalidcode)
+ISC
+
+## Author
+
+Made by Ibeh Precious (The Valid Creative).
+
+- This project: [validstart.thevalidcreative.com](https://validstart.thevalidcreative.com)
+- Portfolio: [thevalidcreative.com](https://www.thevalidcreative.com)
+- GitHub: [thevalidcreative](https://github.com/thevalidcreative)
+- LinkedIn: [thevalidcreative](https://www.linkedin.com/in/thevalidcreative)
+- X: [yovalidcreative](https://x.com/yovalidcreative)
